@@ -1,4 +1,4 @@
-.PHONY: up down build logs backend-shell frontend-shell migrate seed lint test check
+.PHONY: up down build logs backend-shell frontend-shell migrate seed fresh lint test check
 
 up:
 	docker compose up -d --build
@@ -23,6 +23,9 @@ migrate:
 
 seed:
 	docker compose exec backend php artisan db:seed
+
+fresh:
+	docker compose exec backend php artisan migrate:fresh --seed
 
 lint:
 	docker compose exec -T frontend npm run lint

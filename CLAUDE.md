@@ -14,7 +14,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 make up            # docker compose up -d --build
 make down
 make migrate       # artisan migrate
-make seed          # artisan db:seed (создаёт админа из ADMIN_* в compose.yml)
+make seed          # artisan db:seed: админ из ADMIN_* в compose.yml + демо-данные (только local, пока профилей нет)
+make fresh         # artisan migrate:fresh --seed: стирает базу и заполняет её заново
 make logs
 
 make lint          # eslint + prettier --check + pint --test + phpstan
