@@ -20,6 +20,8 @@ paths:
 - Только bindings Query Builder; никакой интерполяции ввода в SQL.
 - Observers тонкие; тяжёлые побочные эффекты — events/listeners/jobs.
 - Миграции анонимные, с типизированными `up(): void` / `down(): void`.
+- Классы `final`, включая Eloquent-модели: наследования от моделей в проекте нет; понадобится — снимать `final` осознанно.
+- Даты в схеме — `timestampTz` / `timestampsTz` (тип `timestamptz`), без `timestamp` без пояса.
 - Доменные варианты в фабриках — через factory states.
 
 ## Замыкания — arrow functions
@@ -128,6 +130,8 @@ if ($task->status->inArray([TaskStatus::Todo, TaskStatus::InProgress])) { ... }
 - новое CHECK-ограничение или индекс — `COMMENT ON CONSTRAINT {name} ON {table}` / `COMMENT ON INDEX {name}`.
 
 Стиль описаний — как у существующих записей в файле.
+
+Файл применяется к рабочей базе командой `make schema-comments`; её вызывают `make migrate` и `make fresh`. `tests/Feature/SchemaCommentsTest.php` проверяет, что файл применяется без ошибок и описывает каждую таблицу и колонку (кроме `created_at`/`updated_at` и служебных таблиц Laravel): забытое описание ломает тесты.
 
 ## Чеклист задачи с миграцией / контрактом
 
