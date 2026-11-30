@@ -13,9 +13,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 make up            # docker compose up -d --build
 make down
-make migrate       # artisan migrate
+make migrate       # artisan migrate + комментарии схемы из schemaspy.sql
 make seed          # artisan db:seed: админ из ADMIN_* в compose.yml + демо-данные (только local, пока профилей нет)
-make fresh         # artisan migrate:fresh --seed: стирает базу и заполняет её заново
+make fresh         # artisan migrate:fresh --seed + комментарии схемы: стирает базу и заполняет её заново
+make schema-comments # применить backend/storage/schemaspy/schemaspy.sql к рабочей базе
 make logs
 
 make lint          # eslint + prettier --check + pint --test + phpstan
@@ -92,7 +93,7 @@ Nuxt работает в strict TS с `typeCheck: true`, поэтому ошиб
 ## Обязательные сопутствующие изменения
 
 - **Меняете JSON-контракт** (Resource, FormRequest, routes, типы полей) — создайте `backend/docs/api-changes/{YYYY-MM-DD}-{slug}.md` по шаблону соседних файлов (затронутые эндпоинты, таблица было/стало, breaking changes, migration notes) и обновите `backend/docs/api.md` и типы во `frontend/types/`.
-- **Пишете миграцию, меняющую таблицы/колонки** — синхронизируйте `backend/storage/schemaspy/schemaspy.sql` (`COMMENT ON TABLE` / `COMMENT ON COLUMN`, описания на русском).
+- **Пишете миграцию, меняющую таблицы/колонки** — синхронизируйте `backend/storage/schemaspy/schemaspy.sql` (`COMMENT ON TABLE` / `COMMENT ON COLUMN`, описания на русском); пропуск ловит `SchemaCommentsTest`.
 - **Проект ещё не запущен в проде:** схему меняем правкой исходных миграций и `make fresh`, а не новыми файлами. После первого запуска — только новые миграции (подробно — `.claude/rules/backend.md`).
 
 ## Конвенции кода (сверх стандартных)

@@ -1,4 +1,4 @@
-.PHONY: up down build logs backend-shell frontend-shell migrate seed fresh lint test-db test check
+.PHONY: up down build logs backend-shell frontend-shell migrate seed fresh schema-comments lint test-db test check
 
 up:
 	docker compose up -d --build
@@ -20,12 +20,17 @@ frontend-shell:
 
 migrate:
 	docker compose exec backend php artisan migrate
+	$(MAKE) --no-print-directory schema-comments
 
 seed:
 	docker compose exec backend php artisan db:seed
 
 fresh:
 	docker compose exec backend php artisan migrate:fresh --seed
+	$(MAKE) --no-print-directory schema-comments
+
+schema-comments:
+	docker compose exec -T postgres psql -U todo -d todo_test -v ON_ERROR_STOP=1 -q < backend/storage/schemaspy/schemaspy.sql
 
 lint:
 	docker compose exec -T frontend npm run lint
