@@ -4,7 +4,7 @@ use App\Models\Task;
 use App\Models\TodoList;
 use App\Models\User;
 
-it('lists only active profiles in normalized name order', function () {
+it('lists active and blocked profiles in normalized name order', function () {
     $secondUser = User::factory()->create([
         'name' => 'Beta',
         'normalized_name' => 'beta',
@@ -13,7 +13,7 @@ it('lists only active profiles in normalized name order', function () {
         'name' => 'Alpha',
         'normalized_name' => 'alpha',
     ]);
-    User::factory()->blocked()->create([
+    $blockedUser = User::factory()->blocked()->create([
         'name' => 'Blocked',
         'normalized_name' => 'blocked',
     ]);
@@ -22,9 +22,9 @@ it('lists only active profiles in normalized name order', function () {
 
     $this->getJson('/api/users')
         ->assertOk()
-        ->assertJsonCount(2, 'data')
-        ->assertJsonPath('data.0.id', $firstUser->id)
-        ->assertJsonPath('data.1.id', $secondUser->id)
+        ->assertJsonCount(3, 'data')
+        ->assertJsonPath('data.*.id', [$firstUser->id, $secondUser->id, $blockedUser->id])
+        ->assertJsonPath('data.*.is_blocked', [false, false, true])
         ->assertJsonPath('data.0.todo_lists_count', 1)
         ->assertJsonPath('data.0.tasks_count', 2)
         ->assertJsonPath('data.1.todo_lists_count', 0)

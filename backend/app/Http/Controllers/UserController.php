@@ -16,7 +16,6 @@ final class UserController extends Controller
     public function index(): AnonymousResourceCollection
     {
         $users = User::query()
-            ->whereNull('blocked_at')
             ->withCount(User::resourceCountRelations())
             ->orderBy('normalized_name')
             ->orderBy('id')
