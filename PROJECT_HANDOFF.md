@@ -149,6 +149,7 @@ Route → FormRequest → Controller → optional Action/Service → Model → R
 - TypeScript: single quotes, без semicolon, trailing comma в multiline, print width 120.
 - PHP: Laravel Pint.
 - Комментарии объясняют причину или неочевидное правило, а не пересказывают код.
+- Комментарии в коде и конфигах пишутся на русском.
 - Закомментированный код удалять: история хранится в Git.
 
 ## Качество

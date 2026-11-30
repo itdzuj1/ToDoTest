@@ -42,7 +42,7 @@ it('returns the method_not_allowed code with the Allow header', function (): voi
 });
 
 it('returns the csrf_token_mismatch code', function (): void {
-    // CSRF verification is skipped while running tests, so the exception goes straight to the handler.
+    // В тестах проверка CSRF отключена, поэтому исключение передаётся обработчику напрямую.
     $response = TestResponse::fromBaseResponse(
         app(ExceptionHandler::class)->render(
             Request::create('/api/admin/session', 'DELETE'),

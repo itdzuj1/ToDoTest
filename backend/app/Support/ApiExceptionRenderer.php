@@ -12,9 +12,9 @@ use Throwable;
 final class ApiExceptionRenderer
 {
     /**
-     * Errors are mapped by HTTP status, not by exception class: before render callbacks run,
-     * Handler::prepareException() has already replaced AuthorizationException,
-     * ModelNotFoundException and TokenMismatchException with HTTP exceptions.
+     * Ошибки сопоставляются по HTTP-статусу, а не по классу исключения: ещё до render-callback'ов
+     * Handler::prepareException() заменяет AuthorizationException, ModelNotFoundException
+     * и TokenMismatchException на HTTP-исключения.
      *
      * @var array<int, array{string, string}>
      */
@@ -33,7 +33,7 @@ final class ApiExceptionRenderer
     public function render(Throwable $exception): ?JsonResponse
     {
         return match (true) {
-            // Carries a ready response: Laravel unwraps it after the render callbacks.
+            // Уже несёт готовый ответ: Laravel разворачивает его после render-callback'ов.
             $exception instanceof HttpResponseException => null,
             $exception instanceof ValidationException => response()->json(['errors' => $exception->errors()], 422),
             $exception instanceof AuthenticationException => $this->error(401),
@@ -59,7 +59,7 @@ final class ApiExceptionRenderer
             $body['debug'] = $debug;
         }
 
-        // An exception message may contain broken UTF-8; the error response must still be built.
+        // В сообщении исключения может оказаться битый UTF-8, а ответ с ошибкой всё равно нужно собрать.
         return response()->json($body, $status, $headers, JSON_INVALID_UTF8_SUBSTITUTE);
     }
 

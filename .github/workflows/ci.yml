@@ -35,8 +35,8 @@ jobs:
           key: ${{ runner.os }}-composer-${{ hashFiles('backend/composer.lock') }}
           restore-keys: ${{ runner.os }}-composer-
       - run: composer install --no-interaction --prefer-dist
-      # Tests take every value from phpunit.xml, but the file itself must exist:
-      # without it phpdotenv raises a warning on each Feature test.
+      # Все значения тесты берут из phpunit.xml, но сам файл должен существовать:
+      # без него phpdotenv выдаёт предупреждение на каждом Feature-тесте.
       - run: touch .env
       - run: composer format:test
       - run: composer analyse

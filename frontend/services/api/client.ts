@@ -6,7 +6,7 @@ export interface ApiRequestOptions {
     body?: unknown
     query?: Record<string, string | number | boolean | null | undefined>
     headers?: Record<string, string>
-    /** Admin mutating requests require CSRF cookie + header. */
+    /** Изменяющим запросам админки нужны CSRF-cookie и заголовок. */
     csrf?: boolean
 }
 

@@ -16,7 +16,7 @@ final class DemoSeeder extends Seeder
 {
     public function run(): void
     {
-        // Tasks have no natural unique key, so a second run would duplicate them.
+        // У задач нет естественного уникального ключа, поэтому повторный запуск создал бы дубли.
         if (User::query()->exists()) {
             $this->command->warn('Demo data skipped: profiles already exist. Run "make fresh" to rebuild the database.');
 
@@ -51,7 +51,7 @@ final class DemoSeeder extends Seeder
             tags: [$urgent, $job],
         );
         $this->task($work, 'Отправить счёт', priority: TaskPriority::Low, dueAt: $now->subDays(2)->setTime(12, 0), tags: [$urgent]);
-        // 23:00 UTC is already the next day in Moscow: the example for the "today" filter.
+        // 23:00 UTC — в Москве уже следующий день: пример для фильтра «сегодня».
         $this->task($work, 'Созвон с командой', dueAt: $now->setTime(23, 0), tags: [$job]);
         $this->task($work, 'Купить подарок', TaskStatus::Done, dueAt: $now->subDay()->setTime(18, 0));
         $this->task(

@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 final class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Register any application services.
+     * Регистрация сервисов приложения.
      */
     public function register(): void
     {
@@ -19,7 +19,7 @@ final class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bootstrap any application services.
+     * Инициализация сервисов приложения.
      */
     public function boot(): void
     {

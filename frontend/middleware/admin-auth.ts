@@ -1,7 +1,7 @@
 /**
- * Protects /admin routes with cookie session checks.
- * CSRF, session restore and intended-route redirect land in Slice 5.
+ * Защищает маршруты /admin проверкой cookie-сессии.
+ * CSRF, восстановление сессии и редирект на запрошенный маршрут появятся в срезе 5.
  */
 export default defineNuxtRouteMiddleware(() => {
-    // Stub: no redirect until useAdminSession is implemented.
+    // Заглушка: редиректа нет, пока не реализован useAdminSession.
 })

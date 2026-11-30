@@ -18,7 +18,7 @@
         </include>
     </source>
     <php>
-        <!-- Docker sets APP_ENV in $_SERVER; Laravel reads it before PHPUnit <env force>. -->
+        <!-- Docker кладёт APP_ENV в $_SERVER, а Laravel читает $_SERVER раньше значения из PHPUnit <env force>. -->
         <env name="APP_ENV" value="testing" force="true"/>
         <server name="APP_ENV" value="testing"/>
         <env name="APP_KEY" value="base64:0861YAeU89MX5WVxKkfEpJy12VGnwuD81jVr4aw6xgk=" force="true"/>
