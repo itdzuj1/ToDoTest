@@ -19,7 +19,7 @@ make fresh         # artisan migrate:fresh --seed: стирает базу и з
 make logs
 
 make lint          # eslint + prettier --check + pint --test + phpstan
-make test          # vitest run + pest
+make test          # vitest run + pest (сначала make test-db создаёт тестовую базу todo_phpunit)
 make check         # lint + test + nuxt typecheck + nuxt build
 ```
 
@@ -39,7 +39,7 @@ docker compose exec -T frontend npm run typecheck
 docker compose exec -T frontend npm run format       # prettier --write
 ```
 
-Тесты backend идут на SQLite `:memory:` — `phpunit.xml` форсирует `DB_CONNECTION`/`DB_DATABASE` через `<env force>` и `<server>`, потому что Docker выставляет Postgres-переменные в `$_SERVER`. Не убирайте эти форсы. Pest подключает `RefreshDatabase` для всего `tests/Feature` в `tests/Pest.php`.
+Тесты backend идут на Postgres в отдельной базе `todo_phpunit`: `phpunit.xml` форсирует `DB_CONNECTION`/`DB_DATABASE` через `<env force>` и `<server>`, потому что Docker выставляет переменные рабочей базы в `$_SERVER`. Не убирайте эти форсы: `RefreshDatabase` стирает базу, в которую идут тесты. `tests/TestCase.php` останавливает прогон, если база не `todo_phpunit`. Одиночные тесты через `docker compose exec` требуют, чтобы база уже существовала (`make test-db`). Pest подключает `RefreshDatabase` для всего `tests/Feature` в `tests/Pest.php`.
 
 Frontend доступен на `http://localhost:3000`, backend — на `http://localhost:8000`, Postgres проброшен на `5434`.
 

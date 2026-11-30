@@ -26,10 +26,12 @@
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
-        <env name="DB_CONNECTION" value="sqlite" force="true"/>
-        <server name="DB_CONNECTION" value="sqlite"/>
-        <env name="DB_DATABASE" value=":memory:" force="true"/>
-        <server name="DB_DATABASE" value=":memory:"/>
+        <!-- Тесты идут в отдельную базу Postgres: RefreshDatabase стирает её перед прогоном.
+             Хост, порт и учётные данные берутся из окружения (Docker Compose или CI). -->
+        <env name="DB_CONNECTION" value="pgsql" force="true"/>
+        <server name="DB_CONNECTION" value="pgsql"/>
+        <env name="DB_DATABASE" value="todo_phpunit" force="true"/>
+        <server name="DB_DATABASE" value="todo_phpunit"/>
         <env name="DB_URL" value="" force="true"/>
         <server name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>

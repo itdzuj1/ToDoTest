@@ -443,6 +443,18 @@ it('searches task titles and descriptions without regard to case', function () {
         ->assertJsonFragment(['id' => $descriptionMatch->id]);
 });
 
+it('searches cyrillic text without regard to case', function () {
+    $user = User::factory()->create();
+    $todoList = TodoList::factory()->for($user)->create();
+    $match = Task::factory()->for($todoList)->create(['title' => 'Сделать отчёт']);
+    Task::factory()->for($todoList)->create(['title' => 'Купить хлеб']);
+
+    $this->getJson("/api/users/{$user->id}/todo-lists/{$todoList->id}/tasks?search=".urlencode('ОТЧЁТ'))
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $match->id);
+});
+
 it('filters tasks by status and priority', function () {
     $user = User::factory()->create();
     $todoList = TodoList::factory()->for($user)->create();

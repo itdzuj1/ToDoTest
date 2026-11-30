@@ -52,6 +52,8 @@ make test
 make check
 ```
 
+Backend-тесты идут в отдельную базу Postgres `todo_phpunit`; `make test` создаёт её автоматически.
+
 Команда `make check` запускает форматирование в режиме проверки, статический анализ, тесты, TypeScript typecheck и production build frontend.
 
 ## Структура
