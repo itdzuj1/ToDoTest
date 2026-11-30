@@ -11,6 +11,7 @@ use App\Http\Requests\Admin\UpdateTaskRequest;
 use App\Http\Resources\Admin\TaskResource;
 use App\Models\Task;
 use App\Models\TodoList;
+use DateTimeZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -44,6 +45,7 @@ final class TaskController extends Controller
             $request->priority(),
             $request->tagId(),
             $request->due(),
+            $request->timezone(),
             $request->sort(),
             $request->direction(),
         );
@@ -66,6 +68,7 @@ final class TaskController extends Controller
             $request->priority(),
             $request->tagId(),
             $request->due(),
+            $request->timezone(),
             $request->sort(),
             $request->direction(),
         );
@@ -87,6 +90,7 @@ final class TaskController extends Controller
         ?TaskPriority $priority,
         ?int $tagId,
         ?string $due,
+        DateTimeZone $timezone,
         string $sort,
         string $direction,
     ): void {
@@ -109,6 +113,9 @@ final class TaskController extends Controller
         }
 
         $now = now();
+        // Границы дня считаются в поясе клиента (tz), а в запрос передаются в UTC:
+        // query builder пишет дату без пояса, и Postgres читает её в поясе сессии (UTC).
+        $clientNow = now($timezone);
 
         if ($due === 'overdue') {
             $query
@@ -117,11 +124,11 @@ final class TaskController extends Controller
                 ->where('status', '!=', TaskStatus::Done);
         } elseif ($due === 'today') {
             $query->whereBetween('due_at', [
-                $now->copy()->startOfDay(),
-                $now->copy()->endOfDay(),
+                $clientNow->copy()->startOfDay()->utc(),
+                $clientNow->copy()->endOfDay()->utc(),
             ]);
         } elseif ($due === 'upcoming') {
-            $query->where('due_at', '>', $now->copy()->endOfDay());
+            $query->where('due_at', '>', $clientNow->copy()->endOfDay()->utc());
         } elseif ($due === 'none') {
             $query->whereNull('due_at');
         }

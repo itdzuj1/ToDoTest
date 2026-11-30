@@ -251,6 +251,26 @@ it('rejects foreign tags and invalid update payloads', function (array $payload,
     'foreign tag' => [['tag_ids' => ['foreign']], 'tag_ids.0'],
 ]);
 
+it('counts today in the client timezone on admin task lists', function () {
+    $this->travelTo('2026-11-24 12:00:00');
+
+    $todoList = TodoList::factory()->create();
+    // 24.11 23:00 UTC — в Москве уже 25.11 02:00.
+    $call = Task::factory()->for($todoList)->create(['due_at' => '2026-11-24 23:00:00']);
+
+    $this->actingAs(Admin::factory()->create(), 'admin');
+
+    foreach (['/api/admin/tasks', "/api/admin/todo-lists/{$todoList->id}/tasks"] as $url) {
+        expect($this->getJson("{$url}?due=today")->json('data.*.id'))->toBe([$call->id])
+            ->and($this->getJson("{$url}?due=today&tz=Europe/Moscow")->json('data.*.id'))->toBe([])
+            ->and($this->getJson("{$url}?due=upcoming&tz=Europe/Moscow")->json('data.*.id'))->toBe([$call->id]);
+
+        $this->getJson("{$url}?tz=Mars/Olympus")
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('tz', 'errors');
+    }
+});
+
 it('rejects unknown task list query parameters', function (array $query) {
     $todoList = TodoList::factory()->create();
 

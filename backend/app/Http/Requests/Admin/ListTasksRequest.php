@@ -7,6 +7,7 @@ use App\Enums\TaskStatus;
 use App\Models\Admin;
 use App\Models\Tag;
 use App\Models\TodoList;
+use DateTimeZone;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
@@ -37,6 +38,7 @@ final class ListTasksRequest extends FormRequest
                 ),
             ],
             'due' => ['sometimes', 'required', Rule::in(['overdue', 'today', 'upcoming', 'none'])],
+            'tz' => ['sometimes', 'required', 'timezone:all'],
             'sort' => ['sometimes', 'required', Rule::in(['created_at', 'due_at', 'priority'])],
             'direction' => ['sometimes', 'required', Rule::in(['asc', 'desc'])],
             'per_page' => ['sometimes', 'required', 'integer', 'between:1,100'],
@@ -77,6 +79,13 @@ final class ListTasksRequest extends FormRequest
         $due = $this->validated('due');
 
         return is_string($due) ? $due : null;
+    }
+
+    public function timezone(): DateTimeZone
+    {
+        $timezone = $this->validated('tz');
+
+        return new DateTimeZone(is_string($timezone) ? $timezone : 'UTC');
     }
 
     public function sort(): string

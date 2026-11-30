@@ -55,6 +55,9 @@ final class TaskController extends Controller
 
         $due = $request->due();
         $now = now();
+        // Границы дня считаются в поясе клиента (tz), а в запрос передаются в UTC:
+        // query builder пишет дату без пояса, и Postgres читает её в поясе сессии (UTC).
+        $clientNow = now($request->timezone());
 
         if ($due === 'overdue') {
             $query
@@ -63,11 +66,11 @@ final class TaskController extends Controller
                 ->where('status', '!=', TaskStatus::Done);
         } elseif ($due === 'today') {
             $query->whereBetween('due_at', [
-                $now->copy()->startOfDay(),
-                $now->copy()->endOfDay(),
+                $clientNow->copy()->startOfDay()->utc(),
+                $clientNow->copy()->endOfDay()->utc(),
             ]);
         } elseif ($due === 'upcoming') {
-            $query->where('due_at', '>', $now->copy()->endOfDay());
+            $query->where('due_at', '>', $clientNow->copy()->endOfDay()->utc());
         } elseif ($due === 'none') {
             $query->whereNull('due_at');
         }

@@ -496,6 +496,37 @@ it('filters tasks by a profile tag', function () {
         ->assertJsonPath('data.0.id', $matchingTask->id);
 });
 
+it('counts today and upcoming in the client timezone', function () {
+    // Сейчас 24.11 12:00 UTC — в Москве 24.11 15:00.
+    $this->travelTo('2026-11-24 12:00:00');
+
+    $user = User::factory()->create();
+    $todoList = TodoList::factory()->for($user)->create();
+    $past = Task::factory()->for($todoList)->create(['due_at' => '2026-11-24 11:00:00']);
+    $soon = Task::factory()->for($todoList)->create(['due_at' => '2026-11-24 13:00:00']);
+    // 24.11 23:00 UTC — в Москве уже 25.11 02:00, то есть завтра.
+    $call = Task::factory()->for($todoList)->create(['due_at' => '2026-11-24 23:00:00']);
+    $base = "/api/users/{$user->id}/todo-lists/{$todoList->id}/tasks";
+
+    $ids = fn (string $query): array => $this->getJson("{$base}?{$query}")->assertOk()->json('data.*.id');
+
+    expect($ids('due=today'))->toEqualCanonicalizing([$past->id, $soon->id, $call->id])
+        ->and($ids('due=upcoming'))->toBe([])
+        ->and($ids('due=today&tz=UTC'))->toEqualCanonicalizing([$past->id, $soon->id, $call->id])
+        ->and($ids('due=today&tz=Europe/Moscow'))->toEqualCanonicalizing([$past->id, $soon->id])
+        ->and($ids('due=upcoming&tz=Europe/Moscow'))->toBe([$call->id])
+        ->and($ids('due=overdue&tz=Europe/Moscow'))->toBe([$past->id]);
+});
+
+it('rejects an unknown timezone', function (string $timezone) {
+    $user = User::factory()->create();
+    $todoList = TodoList::factory()->for($user)->create();
+
+    $this->getJson("/api/users/{$user->id}/todo-lists/{$todoList->id}/tasks?due=today&tz=".urlencode($timezone))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('tz', 'errors');
+})->with(['Mars/Olympus', 'europe/moscow', 'MSK', '+03:00']);
+
 it('filters tasks by due date category', function () {
     $this->travelTo('2026-08-05 12:00:00');
 

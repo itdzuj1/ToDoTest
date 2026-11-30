@@ -9,6 +9,8 @@ export interface TaskListParams {
     priority?: TaskPriority
     tag_id?: number
     due?: DueFilter
+    /** IANA-пояс клиента для due=today и due=upcoming, например Intl.DateTimeFormat().resolvedOptions().timeZone. */
+    tz?: string
     sort?: 'created_at' | 'due_at' | 'priority'
     direction?: 'asc' | 'desc'
     per_page?: number
