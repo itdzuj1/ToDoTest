@@ -16,7 +16,8 @@ return new class extends Migration
             $table->string('name');
             $table->string('normalized_name')->unique();
             $table->timestampTz('blocked_at')->nullable();
-            $table->timestamps();
+            // Все даты проекта — timestamptz: момент времени с поясом, Postgres хранит его в UTC.
+            $table->timestampsTz();
         });
 
         Schema::create('sessions', function (Blueprint $table) {

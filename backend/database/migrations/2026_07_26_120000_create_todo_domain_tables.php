@@ -8,12 +8,13 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Все даты — timestamptz (timestampTz / timestampsTz), как и в 0001_01_01_000000_create_users_table.
         Schema::create('admins', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
             $table->string('password');
-            $table->timestamps();
+            $table->timestampsTz();
         });
 
         Schema::create('todo_lists', function (Blueprint $table): void {
@@ -21,7 +22,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('title');
             $table->timestampTz('archived_at')->nullable();
-            $table->timestamps();
+            $table->timestampsTz();
 
             $table->index(['user_id', 'archived_at']);
         });
@@ -38,7 +39,7 @@ return new class extends Migration
             $table->enum('priority', ['low', 'medium', 'high'])->default('medium');
             $table->timestampTz('due_at')->nullable();
             $table->timestampTz('completed_at')->nullable();
-            $table->timestamps();
+            $table->timestampsTz();
 
             $table->index(['todo_list_id', 'status']);
             $table->index(['todo_list_id', 'priority']);
@@ -50,7 +51,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('name');
             $table->string('normalized_name');
-            $table->timestamps();
+            $table->timestampsTz();
 
             $table->unique(['user_id', 'normalized_name']);
         });
