@@ -164,21 +164,19 @@
 
 ### `GET /api/admin/todo-lists/{todoList}/tasks`
 
-Пагинированная коллекция задач списка с тегами. Query-параметры и семантика совпадают с
-публичным `GET /api/users/{user}/todo-lists/{todoList}/tasks`: `search`, `status`,
+Пагинированная коллекция `Admin\TaskResource` списка с тегами. Query-параметры и семантика
+совпадают с публичным `GET /api/users/{user}/todo-lists/{todoList}/tasks`: `search`, `status`,
 `priority`, `tag_id`, `due`, `sort`, `direction`, `per_page`, `page`.
 `tag_id` должен принадлежать владельцу списка.
 
 ### `GET /api/admin/tasks`
 
-Глобальная пагинированная коллекция задач с тегами и метаданными владельца/списка.
+Глобальная пагинированная коллекция `Admin\TaskResource` с тегами.
 Дополнительно к общим фильтрам задач принимает:
 
 - `user_id` — опциональный фильтр по владельцу списка;
 - `list_archived` — `true` или `1` — только архивные списки, `false` или `0` — только активные;
   без параметра — все. Другие значения дают HTTP 422.
-
-В элементах ответа дополнительно присутствуют `user_id`, `user_name`, `is_list_archived`.
 
 ### `PATCH /api/admin/tasks/{task}`
 
@@ -186,6 +184,7 @@
 `priority`, `due_at`, `tag_ids`. `status` согласует `completed_at` через доменный метод.
 `tag_ids` полностью заменяет набор тегов; все ID должны принадлежать владельцу списка задачи.
 Работает для архивных списков и заблокированных профилей. Поля вне контракта игнорируются.
+Возвращает `Admin\TaskResource` с тегами.
 
 ### `DELETE /api/admin/tasks/{task}`
 
@@ -441,7 +440,8 @@ Query-параметры:
   `todo_lists_count`, `tasks_count`, `todo_lists`, timestamps.
 - `TodoListResource`: `id`, `user_id`, `title`, вычисляемый из `archived_at` флаг
   `is_archived`, `archived_at`, `tasks_count`, `completed_tasks_count`, `tasks`, timestamps.
-- `TaskResource`: `id`, `todo_list_id`, `title`, `description`, `status`, `priority`, `due_at`,
-  `completed_at`, `is_overdue`, `tags`, timestamps; опционально `user_id`, `user_name`,
-  `is_list_archived` (когда загружен `todoList` / `todoList.user`).
+- `TaskResource` (публичные ответы задачи): `id`, `todo_list_id`, `title`, `description`, `status`,
+  `priority`, `due_at`, `completed_at`, `is_overdue`, `tags`, timestamps.
+- `Admin\TaskResource` (все админские ответы задачи): поля `TaskResource` плюс всегда присутствующие
+  `user_id` и `user_name` (владелец списка) и `is_list_archived`.
 - `TagResource`: `id`, `user_id`, `name`, timestamps.

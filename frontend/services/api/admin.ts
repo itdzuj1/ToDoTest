@@ -3,9 +3,9 @@ import { normalizeApiPagination } from '~/services/api/pagination'
 import type { PaginatedResponse } from '~/types/api'
 import type {
     Admin,
+    AdminTask,
     DashboardStats,
     DueFilter,
-    Task,
     TaskPriority,
     TaskStatus,
     TodoList,
@@ -116,7 +116,7 @@ export const adminApi = {
 
     tasks: {
         async list(params: AdminTasksParams = {}) {
-            const response = await apiRequest<PaginatedResponse<Task>>('/admin/tasks', {
+            const response = await apiRequest<PaginatedResponse<AdminTask>>('/admin/tasks', {
                 query: { ...params },
             })
 
@@ -124,15 +124,15 @@ export const adminApi = {
         },
 
         async listByTodoList(todoListId: number, params: AdminTasksParams = {}) {
-            const response = await apiRequest<PaginatedResponse<Task>>(`/admin/todo-lists/${todoListId}/tasks`, {
+            const response = await apiRequest<PaginatedResponse<AdminTask>>(`/admin/todo-lists/${todoListId}/tasks`, {
                 query: { ...params },
             })
 
             return normalizeApiPagination(response)
         },
 
-        update(taskId: number, payload: TaskPayload): Promise<Task> {
-            return apiData<Task>(`/admin/tasks/${taskId}`, {
+        update(taskId: number, payload: TaskPayload): Promise<AdminTask> {
+            return apiData<AdminTask>(`/admin/tasks/${taskId}`, {
                 method: 'PATCH',
                 body: payload,
                 csrf: true,

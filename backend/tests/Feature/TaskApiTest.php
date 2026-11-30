@@ -78,6 +78,28 @@ it('lists and shows only tasks from the selected list with tags loaded', functio
         ->assertJsonPath('data.tags.0.id', $tag->id);
 });
 
+it('never exposes admin-only owner fields in public task responses', function () {
+    $user = User::factory()->create();
+    $todoList = TodoList::factory()->for($user)->create();
+    $task = Task::factory()->for($todoList)->create();
+    $tag = Tag::factory()->for($user)->create();
+    $base = "/api/users/{$user->id}/todo-lists/{$todoList->id}/tasks";
+
+    $responses = [
+        'index' => $this->getJson($base),
+        'show' => $this->getJson("{$base}/{$task->id}"),
+        'store' => $this->postJson($base, ['title' => 'New task', 'tag_ids' => [$tag->id]]),
+        'update' => $this->patchJson("{$base}/{$task->id}", ['title' => 'Renamed', 'tag_ids' => [$tag->id]]),
+    ];
+
+    foreach ($responses as $action => $response) {
+        $task = $action === 'index' ? $response->json('data.0') : $response->json('data');
+
+        expect($response->isSuccessful())->toBeTrue()
+            ->and($task)->not->toHaveKeys(['user_id', 'user_name', 'is_list_archived']);
+    }
+});
+
 it('updates task fields and keeps completed_at consistent with status', function () {
     $user = User::factory()->create();
     $todoList = TodoList::factory()->for($user)->create();

@@ -130,6 +130,28 @@ it('lists tasks for a todo list with filters and pagination', function () {
         ->assertJsonPath('meta.total', 1);
 });
 
+it('returns owner and archive fields in every admin task response', function () {
+    $admin = Admin::factory()->create();
+    $user = User::factory()->create(['name' => 'Анна']);
+    $todoList = TodoList::factory()->for($user)->archived()->create();
+    $task = Task::factory()->for($todoList)->create();
+    $tag = Tag::factory()->for($user)->create();
+    $expected = ['user_id' => $user->id, 'user_name' => 'Анна', 'is_list_archived' => true];
+
+    $this->actingAs($admin, 'admin');
+
+    $responses = [
+        'index-all' => $this->getJson('/api/admin/tasks')->json('data.0'),
+        'index' => $this->getJson("/api/admin/todo-lists/{$todoList->id}/tasks")->json('data.0'),
+        'update without tags' => $this->patchJson("/api/admin/tasks/{$task->id}", ['title' => 'Renamed'])->json('data'),
+        'update with tags' => $this->patchJson("/api/admin/tasks/{$task->id}", ['tag_ids' => [$tag->id]])->json('data'),
+    ];
+
+    foreach ($responses as $task) {
+        expect($task)->toMatchArray($expected);
+    }
+});
+
 it('updates a task including tags and completed_at consistency', function () {
     $admin = Admin::factory()->create();
     $user = User::factory()->create();

@@ -47,12 +47,16 @@ export interface Task {
     due_at: string | null
     completed_at: string | null
     is_overdue: boolean
-    is_list_archived?: boolean
-    user_id?: number
-    user_name?: string
     tags?: Tag[]
     created_at: string
     updated_at: string
+}
+
+/** Задача в ответах админки: дополнительно владелец и состояние списка. */
+export interface AdminTask extends Task {
+    user_id: number
+    user_name: string
+    is_list_archived: boolean
 }
 
 export interface Admin {

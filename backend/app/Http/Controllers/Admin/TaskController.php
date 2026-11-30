@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ListAllTasksRequest;
 use App\Http\Requests\Admin\ListTasksRequest;
 use App\Http\Requests\Admin\UpdateTaskRequest;
-use App\Http\Resources\TaskResource;
+use App\Http\Resources\Admin\TaskResource;
 use App\Models\Task;
 use App\Models\TodoList;
 use Illuminate\Database\Eloquent\Builder;
@@ -57,7 +57,7 @@ final class TaskController extends Controller
 
     public function index(ListTasksRequest $request, TodoList $todoList): AnonymousResourceCollection
     {
-        $query = $todoList->tasks()->with('tags');
+        $query = $todoList->tasks()->with(['tags', 'todoList.user']);
 
         $this->applyTaskFilters(
             $query,
@@ -174,7 +174,7 @@ final class TaskController extends Controller
             }
         });
 
-        return new TaskResource($task->load('tags'));
+        return new TaskResource($task->load(['tags', 'todoList.user']));
     }
 
     public function destroy(Task $task): Response
