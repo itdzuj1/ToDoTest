@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $archived_at
  */
 #[Fillable(['user_id', 'title'])]
-class TodoList extends Model
+final class TodoList extends Model
 {
     /** @use HasFactory<TodoListFactory> */
     use HasFactory;

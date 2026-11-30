@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
  * @property CarbonImmutable|null $blocked_at
  */
 #[Fillable(['name', 'normalized_name'])]
-class User extends Model
+final class User extends Model
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory;

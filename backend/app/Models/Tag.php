@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable(['user_id', 'name', 'normalized_name'])]
-class Tag extends Model
+final class Tag extends Model
 {
     /** @use HasFactory<TagFactory> */
     use HasFactory;

@@ -10,7 +10,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password'])]
-class Admin extends Authenticatable
+final class Admin extends Authenticatable
 {
     /** @use HasFactory<AdminFactory> */
     use HasFactory;

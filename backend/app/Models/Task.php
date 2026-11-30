@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property CarbonImmutable|null $completed_at
  */
 #[Fillable(['todo_list_id', 'title', 'description', 'priority', 'due_at'])]
-class Task extends Model
+final class Task extends Model
 {
     /** @use HasFactory<TaskFactory> */
     use HasFactory;
