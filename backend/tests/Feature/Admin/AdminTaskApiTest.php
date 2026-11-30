@@ -74,6 +74,30 @@ it('lists all tasks across todo lists with owner and archive metadata', function
         ->assertJsonPath('data.0.id', $activeTask->id);
 });
 
+it('accepts every boolean spelling of the list_archived filter', function (string $value, string $expectedTitle) {
+    $admin = Admin::factory()->create();
+    Task::factory()->for(TodoList::factory())->create(['title' => 'Active list task']);
+    Task::factory()->for(TodoList::factory()->archived())->create(['title' => 'Archived list task']);
+
+    $this->actingAs($admin, 'admin')
+        ->getJson('/api/admin/tasks?list_archived='.$value)
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.title', $expectedTitle);
+})->with([
+    'true' => ['true', 'Archived list task'],
+    '1' => ['1', 'Archived list task'],
+    'false' => ['false', 'Active list task'],
+    '0' => ['0', 'Active list task'],
+]);
+
+it('rejects a non-boolean list_archived filter', function (string $value) {
+    $this->actingAs(Admin::factory()->create(), 'admin')
+        ->getJson('/api/admin/tasks?list_archived='.$value)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('list_archived', 'errors');
+})->with(['yes', 'TRUE', '2']);
+
 it('lists tasks for a todo list with filters and pagination', function () {
     $this->travelTo('2026-08-05 12:00:00');
 

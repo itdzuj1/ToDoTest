@@ -123,4 +123,18 @@ final class ListAllTasksRequest extends FormRequest
 
         return is_int($perPage) || is_string($perPage) ? (int) $perPage : 20;
     }
+
+    protected function prepareForValidation(): void
+    {
+        // В query-строке булево значение приходит текстом, а правило `boolean` не принимает "true"/"false".
+        $listArchived = match ($this->input('list_archived')) {
+            'true' => true,
+            'false' => false,
+            default => null,
+        };
+
+        if ($listArchived !== null) {
+            $this->merge(['list_archived' => $listArchived]);
+        }
+    }
 }
