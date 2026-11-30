@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Resources\TodoListResource;
 use App\Models\Task;
 use App\Models\TodoList;
 use App\Models\User;
@@ -133,6 +134,17 @@ it('includes task counts on todo list responses', function () {
         ->assertOk()
         ->assertJsonPath('data.tasks_count', 3)
         ->assertJsonPath('data.completed_tasks_count', 1);
+});
+
+it('never embeds tasks into a todo list response even when they are loaded', function () {
+    $todoList = TodoList::factory()->create();
+    Task::factory()->for($todoList)->create();
+
+    $todoList->load('tasks')->loadCount(TodoList::resourceCountRelations());
+
+    expect((new TodoListResource($todoList))->resolve())
+        ->toHaveKey('tasks_count', 1)
+        ->not->toHaveKey('tasks');
 });
 
 it('orders todo lists created in the same second from newest to oldest', function () {

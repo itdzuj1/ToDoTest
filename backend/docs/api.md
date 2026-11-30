@@ -439,7 +439,8 @@ Query-параметры:
 - `UserResource`: `id`, `name`, вычисляемый из `blocked_at` флаг `is_blocked`, `blocked_at`,
   `todo_lists_count`, `tasks_count`, `todo_lists`, timestamps.
 - `TodoListResource`: `id`, `user_id`, `title`, вычисляемый из `archived_at` флаг
-  `is_archived`, `archived_at`, `tasks_count`, `completed_tasks_count`, `tasks`, timestamps.
+  `is_archived`, `archived_at`, `tasks_count`, `completed_tasks_count`, timestamps. Задачи списка
+  не вкладываются: они приходят отдельным пагинированным запросом `GET .../todo-lists/{todoList}/tasks`.
 - `TaskResource` (публичные ответы задачи): `id`, `todo_list_id`, `title`, `description`, `status`,
   `priority`, `due_at`, `completed_at`, `is_overdue`, `tags`, timestamps.
 - `Admin\TaskResource` (все админские ответы задачи): поля `TaskResource` плюс всегда присутствующие

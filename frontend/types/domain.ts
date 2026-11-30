@@ -24,7 +24,6 @@ export interface TodoList {
     archived_at: string | null
     tasks_count: number
     completed_tasks_count: number
-    tasks?: Task[]
     created_at: string
     updated_at: string
 }
