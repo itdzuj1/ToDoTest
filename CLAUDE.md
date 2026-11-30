@@ -66,9 +66,9 @@ Frontend доступен на `http://localhost:3000`, backend — на `http:/
 `App\Support\ApiExceptionRenderer` зарегистрирован в `bootstrap/app.php` и превращает исключения в единый контракт для всех `api/*`:
 
 - 422 → `{ "errors": { "field": ["..."] } }`;
-- остальное → `{ "code": "...", "message": "..." }` со стабильными кодами `unauthenticated`, `forbidden`, `not_found`, `method_not_allowed`, `csrf_token_mismatch`, `too_many_requests`, `http_error`.
+- остальное → `{ "code": "...", "message": "..." }` со стабильными кодами `unauthenticated`, `forbidden`, `not_found`, `method_not_allowed`, `csrf_token_mismatch`, `too_many_requests`, `server_error`, `http_error`.
 
-Внутренние детали исключений наружу не попадают. POST — создание, PATCH — обновление, DELETE — удаление/архивация по контракту; успешные create/update возвращают актуальный Resource, delete — 204. Бизнес-конфликты отдают стабильный машиночитаемый `code` и безопасный для пользователя `message`. Пагинированные эндпоинты используют одну структуру data/meta. Авторизация всегда проверяется на backend, даже если frontend скрывает недоступные действия. OpenAPI/кодогенерацию не вводить, пока контракт не стабилизировался.
+Внутренние детали исключений наружу не попадают (кроме объекта `debug` у `server_error` при `APP_DEBUG=true`). POST — создание, PATCH — обновление, DELETE — удаление/архивация по контракту; успешные create/update возвращают актуальный Resource, delete — 204. Бизнес-конфликты отдают стабильный машиночитаемый `code` и безопасный для пользователя `message`. Пагинированные эндпоинты используют одну структуру data/meta. Авторизация всегда проверяется на backend, даже если frontend скрывает недоступные действия. OpenAPI/кодогенерацию не вводить, пока контракт не стабилизировался.
 
 Счётчики связей задаются статическим `resourceCountRelations()` на модели (`User`, `TodoList`) и подставляются в `withCount()`/`loadCount()` — добавляя счётчик в Resource, расширяйте этот метод, а не пишите `withCount` по месту.
 

@@ -22,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
         $exceptions->render(
             fn (Throwable $exception, Request $request) => $request->is('api/*')
-                ? (new ApiExceptionRenderer)->render($exception)
+                ? (new ApiExceptionRenderer(app()->hasDebugModeEnabled()))->render($exception)
                 : null,
         );
     })->create();

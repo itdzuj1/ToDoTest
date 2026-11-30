@@ -12,7 +12,7 @@
 
 ToDoTest — учебный full-stack проект: Laravel 13 / PHP 8.4, Nuxt 3, PostgreSQL 18, всё в Docker Compose. Пользователь раньше писал frontend, сейчас тимлид. На этом проекте он прокачивает **backend**: ему важно не только получить исправление, но и понять, *что* было не так и *почему* решение именно такое.
 
-Backend готов: публичный API и админка, 184 Pest-теста. Frontend — только каркас. Перед доработками весь backend разобран файл за файлом. Чек-лист разбора, проверенные факты и полный бэклог — в `docs/backend-walkthrough.md`, раздел «Заметки по ходу» особенно полезен.
+Backend готов: публичный API и админка, 197 Pest-тестов. Frontend — только каркас. Перед доработками весь backend разобран файл за файлом. Чек-лист разбора, проверенные факты и полный бэклог — в `docs/backend-walkthrough.md`, раздел «Заметки по ходу» особенно полезен.
 
 ### Прочитать перед работой
 
@@ -93,7 +93,7 @@ curl -s -b $J $B/tasks -H 'Accept: application/json'
 
 ## Этап 2. Баги — ломают поведение или контракт
 
-- [ ] **B1. `ApiExceptionRenderer`: неверный код 403, потерянные заголовки, 500 вне формата**
+- [x] **B1. `ApiExceptionRenderer`: неверный код 403, потерянные заголовки, 500 вне формата**
   - **Проблема.**
     1. `Illuminate\Foundation\Exceptions\Handler::render()` вызывает `prepareException()` **до** наших render-callback'ов и подменяет исключения: `AuthorizationException` → `AccessDeniedHttpException`, `ModelNotFoundException` → `NotFoundHttpException`, `TokenMismatchException` → `HttpException(419)`. Поэтому ветки `backend/app/Support/ApiExceptionRenderer.php:25-27` никогда не срабатывают. 404 и 419 получают правильный `code` случайно, через `httpError()`, а для 403 там ветки нет. В итоге **каждый 403** отдаёт `{"code":"http_error"}` вместо обещанного в `api.md` `forbidden`. Проверено на `POST /api/users/3/todo-lists` от заблокированной Ольги.
     2. Рендерер собирает новый `response()->json(...)` и теряет `$exception->getHeaders()`. 429 на входе админа приходит без `Retry-After` и `X-RateLimit-*`, 405 — без `Allow`.
@@ -102,9 +102,10 @@ curl -s -b $J $B/tasks -H 'Accept: application/json'
 
     Два уточнения:
     - `Illuminate\Http\Exceptions\HttpResponseException` пропускать мимо рендерера (`return null`). `Handler::render()` разворачивает его в готовый ответ уже **после** render-callback'ов, поэтому ветка «неизвестное → 500» подменила бы этот ответ на 500.
-    - Решить с пользователем: добавлять ли к `server_error` детали исключения (класс, сообщение, trace) при `APP_DEBUG=true`. Без них в локальной разработке trace останется только в `storage/logs/laravel.log`.
+    - При `APP_DEBUG=true` ответ `server_error` дополняется объектом `debug` (класс, сообщение, файл, строка). Trace в ответ не кладём: он есть в `storage/logs/laravel.log`.
   - **Контракт.** Меняется: `code` у 403, новые заголовки, новый код `server_error`. Нужны `api-changes` и `api.md`. Во `frontend/types` коды не перечислены (`ApiErrorBody.code: string`), правка там не нужна.
   - **Проверка.** Тесты, которые проверяют **`code` в теле**, а не только статус: 401, 403, 404, 405, 419, 429, 500 (у 422 — формат `{errors}`), а у 429 — `Retry-After`. Сейчас тело проверяется только для 401 и 429, поэтому баг и не пойман. 419 обычным запросом в тесте не получить: CSRF в тестах отключён (см. «Что известно»). Поэтому 419 и 500 проверять прямым вызовом обработчика исключений или тестовым маршрутом, который бросает нужное исключение. Плюс живой `curl` на 403 и 429.
+  - **Итог (2026-11-30).** Рендерер переписан на маппинг по статусу, 13 тестов в `backend/tests/Feature/ApiErrorContractTest.php`, контракт описан в `backend/docs/api-changes/2026-11-30-api-error-contract.md` и `api.md`.
 
 - [ ] **B2. `list_archived=true` → 422, а фронт отправит именно `"true"`**
   - **Проблема.** Правило `boolean` (`backend/app/Http/Requests/Admin/ListAllTasksRequest.php:47`) принимает `true/false/1/0/"1"/"0"`, но не строки `"true"`/`"false"`, а в query всё приходит строками. Фронт описывает параметр как `list_archived?: boolean` (`frontend/services/api/admin.ts:36`), а `buildQuery` делает `String(value)` (`frontend/services/api/client.ts:115`). Итог: `?list_archived=true`, и чип «Архивные списки» в админке всегда получит 422. `api.md` пишет «boolean; `true` — только архивные» и этим подталкивает к ошибке. При этом `2026-08-07-admin-tasks-index.md` верно велит слать `=1`.
