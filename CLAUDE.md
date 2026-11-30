@@ -93,6 +93,7 @@ Nuxt работает в strict TS с `typeCheck: true`, поэтому ошиб
 
 - **Меняете JSON-контракт** (Resource, FormRequest, routes, типы полей) — создайте `backend/docs/api-changes/{YYYY-MM-DD}-{slug}.md` по шаблону соседних файлов (затронутые эндпоинты, таблица было/стало, breaking changes, migration notes) и обновите `backend/docs/api.md` и типы во `frontend/types/`.
 - **Пишете миграцию, меняющую таблицы/колонки** — синхронизируйте `backend/storage/schemaspy/schemaspy.sql` (`COMMENT ON TABLE` / `COMMENT ON COLUMN`, описания на русском).
+- **Проект ещё не запущен в проде:** схему меняем правкой исходных миграций и `make fresh`, а не новыми файлами. После первого запуска — только новые миграции (подробно — `.claude/rules/backend.md`).
 
 ## Конвенции кода (сверх стандартных)
 

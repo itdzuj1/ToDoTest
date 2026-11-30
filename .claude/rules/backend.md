@@ -79,6 +79,8 @@ if ($task->status->inArray([TaskStatus::Todo, TaskStatus::InProgress])) { ... }
 
 Типы параметров — enum, не `int`/`string`. HTTP → enum один раз на границе, в FormRequest-аксессоре.
 
+Значения `TaskStatus` и `TaskPriority` намеренно повторены в миграции как CHECK-ограничение (`tasks_status_check`, `tasks_priority_check`): миграция фиксирует схему на момент написания и не читает enum. Новый case требует правки ограничения (до первого запуска в проде — в исходной миграции, после — новой миграцией); без неё упадёт `tests/Feature/TaskSchemaTest.php`.
+
 `->value` допустим только там, где нужен scalar: ключ перевода, внешний API, `sprintf`, `tryFrom()` при чтении сырого значения без cast.
 
 ## Изменение API-контракта
@@ -109,6 +111,12 @@ if ($task->status->inArray([TaskStatus::Todo, TaskStatus::InProgress])) { ... }
 
 Плюс обновить `backend/docs/api.md` и типы во `frontend/types/`.
 
+## Миграции до первого запуска в проде
+
+Проект ещё нигде не запущен. Единственная база с выполненными миграциями — локальная, и её полностью восстанавливает `make fresh` (демо-данные даёт `DemoSeeder`); CI и тесты всегда строят базу с нуля. Поэтому схему меняем **правкой исходных миграций**, а не новыми файлами, и пересоздаём локальную базу.
+
+После первого запуска в проде правило отменяется: выполненные миграции не меняются (Laravel их не перезапустит, и схемы окружений молча разойдутся), любое изменение — только новой миграцией. Момент запуска отметить здесь и в `CLAUDE.md`.
+
 ## SchemaSpy
 
 Любая миграция, меняющая таблицы/колонки, синхронизируется с `backend/storage/schemaspy/schemaspy.sql`:
@@ -116,13 +124,14 @@ if ($task->status->inArray([TaskStatus::Todo, TaskStatus::InProgress])) { ... }
 - новая колонка — `COMMENT ON COLUMN {table}.{column} IS 'Описание на русском';`
 - удалённая — убрать её comment; переименованная — удалить старый, добавить новый;
 - новая таблица — `COMMENT ON TABLE` и `COMMENT ON COLUMN` для каждой колонки;
-- deprecated-колонка — `IS 'Deprecated'`.
+- deprecated-колонка — `IS 'Deprecated'`;
+- новое CHECK-ограничение или индекс — `COMMENT ON CONSTRAINT {name} ON {table}` / `COMMENT ON INDEX {name}`.
 
 Стиль описаний — как у существующих записей в файле.
 
 ## Чеклист задачи с миграцией / контрактом
 
-- [ ] миграция создана
+- [ ] миграция создана (до запуска в проде — исходная миграция поправлена и выполнен `make fresh`)
 - [ ] `schemaspy.sql` обновлён
 - [ ] если менялся API — файл в `backend/docs/api-changes/`, `backend/docs/api.md`, `frontend/types/`
 - [ ] `composer format:test`, `composer analyse`, `composer test` проходят

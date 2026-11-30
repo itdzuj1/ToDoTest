@@ -31,8 +31,11 @@ return new class extends Migration
             $table->foreignId('todo_list_id')->constrained()->cascadeOnDelete();
             $table->string('title');
             $table->text('description')->nullable();
-            $table->string('status', 20)->default('todo');
-            $table->string('priority', 20)->default('medium');
+            // На Postgres enum() — строковая колонка с CHECK-ограничением (tasks_status_check, tasks_priority_check).
+            // Значения записаны явно, а не взяты из TaskStatus/TaskPriority: миграция фиксирует схему на момент
+            // написания. Совпадение с enum проверяет tests/Feature/TaskSchemaTest.php.
+            $table->enum('status', ['todo', 'in_progress', 'done'])->default('todo');
+            $table->enum('priority', ['low', 'medium', 'high'])->default('medium');
             $table->timestampTz('due_at')->nullable();
             $table->timestampTz('completed_at')->nullable();
             $table->timestamps();
@@ -57,6 +60,9 @@ return new class extends Migration
             $table->foreignId('tag_id')->constrained()->cascadeOnDelete();
 
             $table->primary(['task_id', 'tag_id']);
+            // Postgres не создаёт индекс для внешнего ключа сам, а первичный ключ (task_id, tag_id)
+            // не помогает искать по одному tag_id: без индекса удаление тега перебирает всю таблицу.
+            $table->index('tag_id');
         });
     }
 

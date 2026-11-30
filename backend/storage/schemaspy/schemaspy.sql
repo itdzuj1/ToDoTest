@@ -25,6 +25,8 @@ COMMENT ON COLUMN tasks.status IS 'Статус: todo, in_progress или done';
 COMMENT ON COLUMN tasks.priority IS 'Приоритет: low, medium или high';
 COMMENT ON COLUMN tasks.due_at IS 'Необязательный срок выполнения';
 COMMENT ON COLUMN tasks.completed_at IS 'Дата и время завершения задачи';
+COMMENT ON CONSTRAINT tasks_status_check ON tasks IS 'Допустимые статусы задачи: todo, in_progress, done';
+COMMENT ON CONSTRAINT tasks_priority_check ON tasks IS 'Допустимые приоритеты задачи: low, medium, high';
 
 COMMENT ON TABLE tags IS 'Пользовательские теги задач';
 COMMENT ON COLUMN tags.id IS 'Идентификатор тега';
@@ -35,3 +37,4 @@ COMMENT ON COLUMN tags.normalized_name IS 'Нормализованное наз
 COMMENT ON TABLE task_tag IS 'Связь задач и тегов';
 COMMENT ON COLUMN task_tag.task_id IS 'Задача';
 COMMENT ON COLUMN task_tag.tag_id IS 'Тег';
+COMMENT ON INDEX task_tag_tag_id_index IS 'Поиск связей по тегу, в том числе при каскадном удалении тега';
