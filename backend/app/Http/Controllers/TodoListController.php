@@ -17,7 +17,8 @@ final class TodoListController extends Controller
 {
     public function index(ListTodoListsRequest $request, User $user): AnonymousResourceCollection
     {
-        $query = $user->todoLists()->latest();
+        // created_at хранится с точностью до секунды; id упорядочивает списки, созданные в одну секунду.
+        $query = $user->todoLists()->latest()->orderByDesc('id');
         $filter = $request->filter();
 
         if ($filter === 'active') {

@@ -135,6 +135,18 @@ it('includes task counts on todo list responses', function () {
         ->assertJsonPath('data.completed_tasks_count', 1);
 });
 
+it('orders todo lists created in the same second from newest to oldest', function () {
+    $this->freezeSecond();
+
+    $user = User::factory()->create();
+    $olderList = TodoList::factory()->for($user)->create();
+    $newerList = TodoList::factory()->for($user)->create();
+
+    $this->getJson("/api/users/{$user->id}/todo-lists")
+        ->assertOk()
+        ->assertJsonPath('data.*.id', [$newerList->id, $olderList->id]);
+});
+
 it('filters active and archived todo lists', function () {
     $user = User::factory()->create();
     $activeList = TodoList::factory()->for($user)->create();
