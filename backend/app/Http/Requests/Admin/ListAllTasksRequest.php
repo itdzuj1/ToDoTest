@@ -7,6 +7,7 @@ use App\Enums\TaskStatus;
 use App\Models\Admin;
 use App\Models\Tag;
 use App\Models\User;
+use App\Support\TaskListParams;
 use DateTimeZone;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
@@ -52,6 +53,20 @@ final class ListAllTasksRequest extends FormRequest
             'per_page' => ['sometimes', 'required', 'integer', 'between:1,100'],
             'page' => ['sometimes', 'required', 'integer', 'min:1'],
         ];
+    }
+
+    public function listParams(): TaskListParams
+    {
+        return new TaskListParams(
+            search: $this->search(),
+            status: $this->status(),
+            priority: $this->priority(),
+            tagId: $this->tagId(),
+            due: $this->due(),
+            timezone: $this->timezone(),
+            sort: $this->sort(),
+            direction: $this->direction(),
+        );
     }
 
     public function search(): ?string

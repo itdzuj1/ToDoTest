@@ -11,7 +11,6 @@ use App\Http\Resources\TaskResource;
 use App\Models\Task;
 use App\Models\TodoList;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -26,76 +25,9 @@ final class TaskController extends Controller
         User $user,
         TodoList $todoList,
     ): AnonymousResourceCollection {
-        $query = $todoList->tasks()->with('tags');
-        $search = $request->search();
-
-        if ($search !== null) {
-            $query->where(fn (Builder $query) => $query
-                ->whereLike('title', "%{$search}%")
-                ->orWhereLike('description', "%{$search}%"));
-        }
-
-        $status = $request->status();
-
-        if ($status !== null) {
-            $query->where('status', $status);
-        }
-
-        $priority = $request->priority();
-
-        if ($priority !== null) {
-            $query->where('priority', $priority);
-        }
-
-        $tagId = $request->tagId();
-
-        if ($tagId !== null) {
-            $query->whereRelation('tags', 'tags.id', $tagId);
-        }
-
-        $due = $request->due();
-        $now = now();
-        // Границы дня считаются в поясе клиента (tz), а в запрос передаются в UTC:
-        // query builder пишет дату без пояса, и Postgres читает её в поясе сессии (UTC).
-        $clientNow = now($request->timezone());
-
-        if ($due === 'overdue') {
-            $query
-                ->whereNotNull('due_at')
-                ->where('due_at', '<', $now)
-                ->where('status', '!=', TaskStatus::Done);
-        } elseif ($due === 'today') {
-            $query->whereBetween('due_at', [
-                $clientNow->copy()->startOfDay()->utc(),
-                $clientNow->copy()->endOfDay()->utc(),
-            ]);
-        } elseif ($due === 'upcoming') {
-            $query->where('due_at', '>', $clientNow->copy()->endOfDay()->utc());
-        } elseif ($due === 'none') {
-            $query->whereNull('due_at');
-        }
-
-        // заменить на скоупы + when все выше. Ниже можно не трогать
-
-        $direction = $request->direction();
-        $sort = $request->sort();
-
-        if ($sort === 'due_at') {
-            // можно вынести из index в private-методы  (разобрать trait в новижен)
-            $query
-                ->orderByRaw('CASE WHEN due_at IS NULL THEN 1 ELSE 0 END ASC')
-                ->orderBy('due_at', $direction);
-        } elseif ($sort === 'priority') {
-            // можно вынести из index в private-методы
-            $query->orderByRaw($direction === 'asc'
-                ? "CASE priority WHEN 'low' THEN 1 WHEN 'medium' THEN 2 WHEN 'high' THEN 3 ELSE 4 END ASC"
-                : "CASE priority WHEN 'low' THEN 1 WHEN 'medium' THEN 2 WHEN 'high' THEN 3 ELSE 0 END DESC");
-        } else {
-            $query->orderBy('created_at', $direction);
-        }
-
-        $tasks = $query
-            ->orderBy('id', $direction)
+        $tasks = $todoList->tasks()
+            ->with('tags')
+            ->filterAndSort($request->listParams())
             ->paginate($request->perPage())
             ->withQueryString();
 
