@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\UpdateTask;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Http\Requests\ListTasksRequest;
@@ -77,36 +78,9 @@ final class TaskController extends Controller
         User $user,
         TodoList $todoList,
         Task $task,
+        UpdateTask $updateTask,
     ): TaskResource {
-        DB::transaction(function () use ($request, $task): void {
-            $attributes = $request->validated();
-            unset($attributes['status'], $attributes['priority'], $attributes['tag_ids']);
-
-            if (array_key_exists('due_at', $attributes)) {
-                $attributes['due_at'] = $request->dueAt();
-            }
-
-            $priority = $request->priority();
-
-            if ($priority !== null) {
-                $attributes['priority'] = $priority;
-            }
-
-            $task->fill($attributes);
-            $status = $request->status();
-
-            if ($status !== null) {
-                $task->changeStatus($status);
-            } else {
-                $task->saveOrFail();
-            }
-
-            $tagIds = $request->tagIds();
-
-            if ($tagIds !== null) {
-                $task->tags()->sync($tagIds);
-            }
-        });
+        $updateTask->handle($task, $request);
 
         return new TaskResource($task->load('tags'));
     }

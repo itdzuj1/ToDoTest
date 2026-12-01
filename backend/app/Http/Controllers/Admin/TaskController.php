@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\UpdateTask;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ListAllTasksRequest;
 use App\Http\Requests\Admin\ListTasksRequest;
@@ -12,7 +13,6 @@ use App\Models\TodoList;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
 
 final class TaskController extends Controller
 {
@@ -46,38 +46,9 @@ final class TaskController extends Controller
         return TaskResource::collection($tasks);
     }
 
-    public function update(UpdateTaskRequest $request, Task $task): TaskResource
+    public function update(UpdateTaskRequest $request, Task $task, UpdateTask $updateTask): TaskResource
     {
-        DB::transaction(function () use ($request, $task): void {
-            $attributes = $request->validated();
-            unset($attributes['status'], $attributes['priority'], $attributes['tag_ids']);
-
-            // часто повторяется. Выносить отдельно?
-            if (array_key_exists('due_at', $attributes)) {
-                $attributes['due_at'] = $request->dueAt();
-            }
-
-            $priority = $request->priority();
-
-            if ($priority !== null) {
-                $attributes['priority'] = $priority;
-            }
-
-            $task->fill($attributes);
-            $status = $request->status();
-
-            if ($status !== null) {
-                $task->changeStatus($status);
-            } else {
-                $task->saveOrFail();
-            }
-
-            $tagIds = $request->tagIds();
-
-            if ($tagIds !== null) {
-                $task->tags()->sync($tagIds);
-            }
-        });
+        $updateTask->handle($task, $request);
 
         return new TaskResource($task->load(['tags', 'todoList.user']));
     }
