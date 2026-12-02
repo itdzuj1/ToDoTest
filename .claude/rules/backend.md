@@ -70,7 +70,7 @@ $query->whereIn('status', [TaskStatus::Todo->value, TaskStatus::InProgress->valu
 $query->whereIn('status', [TaskStatus::Todo, TaskStatus::InProgress]);
 ```
 
-Сравнение — методами enum (`is()` / `isNot()` / `inArray()` определены в `app/Enums/*`), не `===` и не `in_array`:
+Сравнение — методами enum (`is()` / `isNot()` / `inArray()` из трейта `App\Enums\Concerns\ComparesCases`; новый enum подключает его через `use`), не `===` и не `in_array`:
 
 ```php
 // ❌
