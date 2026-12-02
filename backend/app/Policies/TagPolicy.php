@@ -2,24 +2,13 @@
 
 namespace App\Policies;
 
-use App\Models\Admin;
 use App\Models\Tag;
 use App\Models\User;
+use App\Policies\Concerns\HandlesAdminAndBlockedUsers;
 
 final class TagPolicy
 {
-    public function before(User|Admin $actor, string $ability): ?bool
-    {
-        if ($actor instanceof Admin) {
-            return true;
-        }
-
-        if ($actor->isBlocked() && ! in_array($ability, ['viewAny', 'view'], true)) {
-            return false;
-        }
-
-        return null;
-    }
+    use HandlesAdminAndBlockedUsers;
 
     public function viewAny(User $user): bool
     {

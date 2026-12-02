@@ -55,7 +55,7 @@ Frontend доступен на `http://localhost:3000`, backend — на `http:/
 
 ### Авторизация
 
-Публичные контроллеры не имеют аутентифицированного пользователя, поэтому проверки идут через `Gate::forUser($user)->authorize(...)` с `$user` из route binding. Политики (`app/Policies`) используют `before(User|Admin $actor)`:
+Публичные контроллеры не имеют аутентифицированного пользователя, поэтому проверки идут через `Gate::forUser($user)->authorize(...)` с `$user` из route binding. Политики (`app/Policies`) подключают общий `before(User|Admin $actor)` трейтом `Concerns\HandlesAdminAndBlockedUsers`:
 
 - `Admin` проходит любую проверку — админ управляет задачами независимо от `blocked` и `archived`;
 - заблокированный `User` (`blocked_at !== null`) сохраняет только `viewAny`/`view`.

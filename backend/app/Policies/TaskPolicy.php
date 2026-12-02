@@ -2,25 +2,14 @@
 
 namespace App\Policies;
 
-use App\Models\Admin;
 use App\Models\Task;
 use App\Models\TodoList;
 use App\Models\User;
+use App\Policies\Concerns\HandlesAdminAndBlockedUsers;
 
 final class TaskPolicy
 {
-    public function before(User|Admin $actor, string $ability): ?bool
-    {
-        if ($actor instanceof Admin) {
-            return true;
-        }
-
-        if ($actor->isBlocked() && ! in_array($ability, ['viewAny', 'view'], true)) {
-            return false;
-        }
-
-        return null;
-    }
+    use HandlesAdminAndBlockedUsers;
 
     public function viewAny(User $user): bool
     {
@@ -34,24 +23,35 @@ final class TaskPolicy
 
     public function create(User $user, TodoList $todoList): bool
     {
-        return $todoList->user_id === $user->id && ! $todoList->isArchived();
+        return $this->ownsActiveList($user, $todoList);
     }
 
     public function update(User $user, Task $task): bool
     {
-        return $this->ownerHasActiveList($user, $task);
+        return $this->ownsActiveList($user, $this->currentList($task));
     }
 
     public function delete(User $user, Task $task): bool
     {
-        return $this->ownerHasActiveList($user, $task);
+        return $this->ownsActiveList($user, $this->currentList($task));
     }
 
-    private function ownerHasActiveList(User $user, Task $task): bool
+    /**
+     * Менять задачи может только владелец списка и только пока список не в архиве.
+     * Что значит «в архиве», знает одна модель — TodoList::isArchived().
+     */
+    private function ownsActiveList(User $user, TodoList $todoList): bool
     {
-        return $task->todoList()
-            ->where('user_id', $user->id)
-            ->whereNull('archived_at')
-            ->exists();
+        return $todoList->user_id === $user->id && ! $todoList->isArchived();
+    }
+
+    /**
+     * Список читается из базы заново, а не из связи $task->todoList: загруженная связь — снимок
+     * на момент загрузки, и после архивации списка через другой объект решение о правах опиралось бы
+     * на устаревшие данные.
+     */
+    private function currentList(Task $task): TodoList
+    {
+        return $task->todoList()->firstOrFail();
     }
 }

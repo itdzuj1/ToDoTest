@@ -2,27 +2,13 @@
 
 namespace App\Policies;
 
-use App\Models\Admin;
 use App\Models\TodoList;
 use App\Models\User;
+use App\Policies\Concerns\HandlesAdminAndBlockedUsers;
 
 final class TodoListPolicy
 {
-    public function before(User|Admin $actor, string $ability): ?bool
-    {
-        if ($actor instanceof Admin) {
-            return true;
-        }
-
-        if (! $actor->isBlocked()) {
-            return null;
-        }
-
-        return match ($ability) {
-            'viewAny', 'view' => null,
-            default => false,
-        };
-    }
+    use HandlesAdminAndBlockedUsers;
 
     public function viewAny(User $user): bool
     {
