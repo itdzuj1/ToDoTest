@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\UserFilter;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ListUsersRequest;
 use App\Http\Resources\UserResource;
@@ -25,13 +26,11 @@ final class UserController extends Controller
                 ->orWhereLike('normalized_name', "%{$normalizedSearch}%"));
         }
 
-        $filter = $request->filter();
-
-        if ($filter === 'active') {
-            $query->whereNull('blocked_at');
-        } elseif ($filter === 'blocked') {
-            $query->whereNotNull('blocked_at');
-        }
+        match ($request->filter()) {
+            UserFilter::Active => $query->whereNull('blocked_at'),
+            UserFilter::Blocked => $query->whereNotNull('blocked_at'),
+            UserFilter::All => $query,
+        };
 
         $users = $query
             ->withCount(User::resourceCountRelations())

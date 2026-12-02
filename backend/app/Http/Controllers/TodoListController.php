@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TodoListFilter;
 use App\Http\Requests\ListTodoListsRequest;
 use App\Http\Requests\StoreTodoListRequest;
 use App\Http\Requests\UpdateTodoListRequest;
@@ -19,13 +20,12 @@ final class TodoListController extends Controller
     {
         // created_at хранится с точностью до секунды; id упорядочивает списки, созданные в одну секунду.
         $query = $user->todoLists()->latest()->orderByDesc('id');
-        $filter = $request->filter();
 
-        if ($filter === 'active') {
-            $query->whereNull('archived_at');
-        } elseif ($filter === 'archived') {
-            $query->whereNotNull('archived_at');
-        }
+        match ($request->filter()) {
+            TodoListFilter::Active => $query->whereNull('archived_at'),
+            TodoListFilter::Archived => $query->whereNotNull('archived_at'),
+            TodoListFilter::All => $query,
+        };
 
         return TodoListResource::collection(
             $query->withCount(TodoList::resourceCountRelations())->get(),

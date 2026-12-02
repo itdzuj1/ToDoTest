@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\DueFilter;
+use App\Enums\SortDirection;
 use App\Enums\TaskPriority;
+use App\Enums\TaskSort;
 use App\Enums\TaskStatus;
 use App\Support\TaskListParams;
 use Carbon\CarbonImmutable;
@@ -15,7 +18,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use InvalidArgumentException;
 
 /**
  * @property TaskStatus $status
@@ -76,7 +78,7 @@ final class Task extends Model
             ->when($params->status, fn (Builder $query, TaskStatus $status) => $query->where('status', $status))
             ->when($params->priority, fn (Builder $query, TaskPriority $priority) => $query->where('priority', $priority))
             ->when($params->tagId, fn (Builder $query, int $tagId) => $query->whereRelation('tags', 'tags.id', $tagId))
-            ->when($params->due, fn (Builder $query, string $due) => $query->dueCategory($due, $params->timezone))
+            ->when($params->due, fn (Builder $query, DueFilter $due) => $query->dueCategory($due, $params->timezone))
             ->orderForList($params->sort, $params->direction);
     }
 
@@ -112,21 +114,20 @@ final class Task extends Model
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function dueCategory(Builder $query, string $due, DateTimeZone $timezone): void
+    protected function dueCategory(Builder $query, DueFilter $due, DateTimeZone $timezone): void
     {
         // Границы дня считаются в поясе клиента, а в запрос передаются в UTC:
         // query builder пишет дату без пояса, и Postgres читает её в поясе сессии (UTC).
         $clientNow = now($timezone);
 
         match ($due) {
-            'overdue' => $query->overdue(),
-            'today' => $query->whereBetween('due_at', [
+            DueFilter::Overdue => $query->overdue(),
+            DueFilter::Today => $query->whereBetween('due_at', [
                 $clientNow->copy()->startOfDay()->utc(),
                 $clientNow->copy()->endOfDay()->utc(),
             ]),
-            'upcoming' => $query->where('due_at', '>', $clientNow->copy()->endOfDay()->utc()),
-            'none' => $query->whereNull('due_at'),
-            default => throw new InvalidArgumentException("Unknown due category [{$due}]."),
+            DueFilter::Upcoming => $query->where('due_at', '>', $clientNow->copy()->endOfDay()->utc()),
+            DueFilter::None => $query->whereNull('due_at'),
         };
     }
 
@@ -137,20 +138,19 @@ final class Task extends Model
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function orderForList(Builder $query, string $sort, string $direction): void
+    protected function orderForList(Builder $query, TaskSort $sort, SortDirection $direction): void
     {
         match ($sort) {
-            'due_at' => $query
+            TaskSort::DueAt => $query
                 ->orderByRaw('CASE WHEN due_at IS NULL THEN 1 ELSE 0 END ASC')
-                ->orderBy('due_at', $direction),
-            'priority' => $query->orderByRaw($direction === 'asc'
+                ->orderBy('due_at', $direction->value),
+            TaskSort::Priority => $query->orderByRaw($direction->is(SortDirection::Asc)
                 ? "CASE priority WHEN 'low' THEN 1 WHEN 'medium' THEN 2 WHEN 'high' THEN 3 ELSE 4 END ASC"
                 : "CASE priority WHEN 'low' THEN 1 WHEN 'medium' THEN 2 WHEN 'high' THEN 3 ELSE 0 END DESC"),
-            'created_at' => $query->orderBy('created_at', $direction),
-            default => throw new InvalidArgumentException("Unknown task sort [{$sort}]."),
+            TaskSort::CreatedAt => $query->orderBy('created_at', $direction->value),
         };
 
-        $query->orderBy('id', $direction);
+        $query->orderBy('id', $direction->value);
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Enums\UserFilter;
 use App\Models\Admin;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -21,7 +22,7 @@ final class ListUsersRequest extends FormRequest
     {
         return [
             'search' => ['sometimes', 'nullable', 'string', 'max:80'],
-            'filter' => ['sometimes', 'required', Rule::in(['active', 'blocked', 'all'])],
+            'filter' => ['sometimes', 'required', Rule::enum(UserFilter::class)],
             'per_page' => ['sometimes', 'required', 'integer', 'between:1,100'],
             'page' => ['sometimes', 'required', 'integer', 'min:1'],
         ];
@@ -34,11 +35,11 @@ final class ListUsersRequest extends FormRequest
         return is_string($search) && $search !== '' ? $search : null;
     }
 
-    public function filter(): string
+    public function filter(): UserFilter
     {
         $filter = $this->validated('filter');
 
-        return is_string($filter) ? $filter : 'all';
+        return is_string($filter) ? UserFilter::from($filter) : UserFilter::All;
     }
 
     public function perPage(): int

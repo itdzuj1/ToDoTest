@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\TodoListFilter;
 use App\Models\TodoList;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
@@ -24,14 +25,14 @@ final class ListTodoListsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'filter' => ['sometimes', 'string', Rule::in(['active', 'archived', 'all'])],
+            'filter' => ['sometimes', 'string', Rule::enum(TodoListFilter::class)],
         ];
     }
 
-    public function filter(): string
+    public function filter(): TodoListFilter
     {
-        return $this->has('filter')
-            ? $this->string('filter')->toString()
-            : 'active';
+        $filter = $this->validated('filter');
+
+        return is_string($filter) ? TodoListFilter::from($filter) : TodoListFilter::Active;
     }
 }

@@ -2,7 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\DueFilter;
+use App\Enums\SortDirection;
 use App\Enums\TaskPriority;
+use App\Enums\TaskSort;
 use App\Enums\TaskStatus;
 use App\Models\Tag;
 use App\Support\TaskListParams;
@@ -39,10 +42,10 @@ abstract class BaseListTasksRequest extends FormRequest
                     ),
                 ),
             ],
-            'due' => ['sometimes', 'required', Rule::in(['overdue', 'today', 'upcoming', 'none'])],
+            'due' => ['sometimes', 'required', Rule::enum(DueFilter::class)],
             'tz' => ['sometimes', 'required', 'timezone:all'],
-            'sort' => ['sometimes', 'required', Rule::in(['created_at', 'due_at', 'priority'])],
-            'direction' => ['sometimes', 'required', Rule::in(['asc', 'desc'])],
+            'sort' => ['sometimes', 'required', Rule::enum(TaskSort::class)],
+            'direction' => ['sometimes', 'required', Rule::enum(SortDirection::class)],
             'per_page' => ['sometimes', 'required', 'integer', 'between:1,100'],
             'page' => ['sometimes', 'required', 'integer', 'min:1'],
         ];
@@ -90,11 +93,11 @@ abstract class BaseListTasksRequest extends FormRequest
         return is_int($tagId) || is_string($tagId) ? (int) $tagId : null;
     }
 
-    public function due(): ?string
+    public function due(): ?DueFilter
     {
         $due = $this->validated('due');
 
-        return is_string($due) ? $due : null;
+        return is_string($due) ? DueFilter::from($due) : null;
     }
 
     public function timezone(): DateTimeZone
@@ -104,18 +107,18 @@ abstract class BaseListTasksRequest extends FormRequest
         return new DateTimeZone(is_string($timezone) ? $timezone : 'UTC');
     }
 
-    public function sort(): string
+    public function sort(): TaskSort
     {
         $sort = $this->validated('sort');
 
-        return is_string($sort) ? $sort : 'created_at';
+        return is_string($sort) ? TaskSort::from($sort) : TaskSort::CreatedAt;
     }
 
-    public function direction(): string
+    public function direction(): SortDirection
     {
         $direction = $this->validated('direction');
 
-        return is_string($direction) ? $direction : 'desc';
+        return is_string($direction) ? SortDirection::from($direction) : SortDirection::Desc;
     }
 
     public function perPage(): int

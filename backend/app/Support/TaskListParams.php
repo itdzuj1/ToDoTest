@@ -2,7 +2,10 @@
 
 namespace App\Support;
 
+use App\Enums\DueFilter;
+use App\Enums\SortDirection;
 use App\Enums\TaskPriority;
+use App\Enums\TaskSort;
 use App\Enums\TaskStatus;
 use DateTimeZone;
 
@@ -17,9 +20,9 @@ final readonly class TaskListParams
         public ?TaskStatus $status,
         public ?TaskPriority $priority,
         public ?int $tagId,
-        public ?string $due,
+        public ?DueFilter $due,
         public DateTimeZone $timezone,
-        public string $sort,
-        public string $direction,
+        public TaskSort $sort,
+        public SortDirection $direction,
     ) {}
 }
