@@ -21,6 +21,16 @@ it('requires an admin session for user endpoints', function (string $method, str
     'unblock' => ['PATCH', '/api/admin/users/{user}/unblock'],
 ]);
 
+it('searches users by name without regard to case, including cyrillic', function (string $search) {
+    $anna = User::factory()->create(['name' => 'Анна Смирнова']);
+    User::factory()->create(['name' => 'Виктор Орлов']);
+
+    $this->actingAs(Admin::factory()->create(), 'admin')
+        ->getJson('/api/admin/users?search='.urlencode($search))
+        ->assertOk()
+        ->assertJsonPath('data.*.id', [$anna->id]);
+})->with(['анна', 'АННА', 'Смир', 'СМИРНОВА']);
+
 it('lists users with search filter and pagination', function () {
     $admin = Admin::factory()->create();
     $anna = User::factory()->create([

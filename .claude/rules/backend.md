@@ -24,6 +24,7 @@ paths:
 - Action лежит в `app/Actions`, один сценарий — один класс с методом `handle()`; контроллер получает его через внедрение в метод.
 - Общий код: нужен общий тип или обязательные методы наследников — абстрактный базовый класс (`BaseSaveTaskRequest`); просто одинаковый кусок кода — трейт в папке `Concerns` рядом с классами (`Policies/Concerns/HandlesAdminAndBlockedUsers`).
 - Даты в схеме — `timestampTz` / `timestampsTz` (тип `timestamptz`), без `timestamp` без пояса.
+- Производные колонки выставляет модель, а не вызывающий код: `normalized_name` у `User` и `Tag` заполняет мутатор `name` из трейта `Models/Concerns/HasNormalizedName`; в `#[Fillable]` её нет, формула одна — `Model::normalizeName()`.
 - Доменные варианты в фабриках — через factory states.
 
 ## Замыкания — arrow functions

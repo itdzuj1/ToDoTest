@@ -57,6 +57,21 @@ it('identifies only unfinished past-due tasks as overdue', function () {
         ->and($completedTask->isOverdue())->toBeFalse();
 });
 
+it('derives normalized_name from name on every write', function () {
+    $user = User::query()->create(['name' => '  Анна   Смирнова ', 'normalized_name' => 'injected']);
+
+    expect($user->name)->toBe('Анна Смирнова')
+        ->and($user->normalized_name)->toBe('анна смирнова');
+
+    $tag = $user->tags()->create(['name' => ' Очень  СРОЧНО ']);
+    $tag->fill(['name' => ' Совсем   Не срочно '])->saveOrFail();
+
+    expect($tag->fresh()?->only(['name', 'normalized_name']))
+        ->toBe(['name' => 'Совсем Не срочно', 'normalized_name' => 'совсем не срочно'])
+        ->and(User::factory()->create(['name' => 'Пётр  Иванов'])->normalized_name)->toBe('пётр иванов')
+        ->and(User::normalizeName('  ЁЛКА  и  Палка '))->toBe('ёлка и палка');
+});
+
 it('keeps block and archive timestamps consistent', function () {
     $user = User::factory()->create();
     $todoList = TodoList::factory()->for($user)->create();

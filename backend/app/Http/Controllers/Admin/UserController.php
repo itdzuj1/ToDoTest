@@ -15,16 +15,9 @@ final class UserController extends Controller
 {
     public function index(ListUsersRequest $request): AnonymousResourceCollection
     {
-        $query = User::query();
-        $search = $request->search();
-
-        if ($search !== null) {
-            $normalizedSearch = mb_strtolower($search);
-
-            $query->where(fn (Builder $query) => $query
-                ->whereLike('name', "%{$search}%")
-                ->orWhereLike('normalized_name', "%{$normalizedSearch}%"));
-        }
+        // whereLike на Postgres — ILIKE: регистр не учитывается, в том числе для кириллицы.
+        $query = User::query()
+            ->when($request->search(), fn (Builder $query, string $search) => $query->whereLike('name', "%{$search}%"));
 
         match ($request->filter()) {
             UserFilter::Active => $query->whereNull('blocked_at'),

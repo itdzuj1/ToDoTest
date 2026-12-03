@@ -27,10 +27,7 @@ final class UserController extends Controller
     public function store(StoreUserRequest $request): JsonResponse
     {
         try {
-            $user = User::query()->create([
-                ...$request->validated(),
-                'normalized_name' => $request->normalizedName(),
-            ]);
+            $user = User::query()->create($request->validated());
         } catch (QueryException $exception) {
             if (! in_array((string) $exception->getCode(), ['23000', '23505'], true)) {
                 throw $exception;

@@ -32,10 +32,7 @@ final class TagController extends Controller
     public function store(StoreTagRequest $request, User $user): JsonResponse
     {
         try {
-            $tag = $user->tags()->create([
-                ...$request->validated(),
-                'normalized_name' => $request->normalizedName(),
-            ]);
+            $tag = $user->tags()->create($request->validated());
         } catch (QueryException $exception) {
             $this->throwTagNameConflict($exception);
         }
@@ -58,10 +55,7 @@ final class TagController extends Controller
         Tag $tag,
     ): TagResource {
         try {
-            $tag->fill([
-                ...$request->validated(),
-                'normalized_name' => $request->normalizedName(),
-            ])->saveOrFail();
+            $tag->fill($request->validated())->saveOrFail();
         } catch (QueryException $exception) {
             $this->throwTagNameConflict($exception);
         }

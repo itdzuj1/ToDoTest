@@ -10,7 +10,6 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 final class DemoSeeder extends Seeder
 {
@@ -95,18 +94,12 @@ final class DemoSeeder extends Seeder
 
     private function profile(string $name): User
     {
-        return User::query()->create([
-            'name' => $name,
-            'normalized_name' => Str::lower($name),
-        ]);
+        return User::query()->create(['name' => $name]);
     }
 
     private function tag(User $user, string $name): Tag
     {
-        return $user->tags()->create([
-            'name' => $name,
-            'normalized_name' => Str::lower($name),
-        ]);
+        return $user->tags()->create(['name' => $name]);
     }
 
     /**

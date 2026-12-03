@@ -24,11 +24,6 @@ final class StoreUserRequest extends FormRequest
         ];
     }
 
-    public function normalizedName(): string
-    {
-        return Str::lower($this->string('name')->toString());
-    }
-
     /**
      * @return list<callable(Validator): void>
      */
@@ -40,7 +35,7 @@ final class StoreUserRequest extends FormRequest
                     return;
                 }
 
-                if (User::query()->where('normalized_name', $this->normalizedName())->exists()) {
+                if (User::query()->where('normalized_name', User::normalizeName($this->string('name')->toString()))->exists()) {
                     $validator->errors()->add('name', 'A profile with this name already exists.');
                 }
             },

@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<User>
@@ -18,11 +17,8 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
-        $name = fake()->unique()->name();
-
         return [
-            'name' => $name,
-            'normalized_name' => Str::of($name)->squish()->lower()->toString(),
+            'name' => fake()->unique()->name(),
             'blocked_at' => null,
         ];
     }

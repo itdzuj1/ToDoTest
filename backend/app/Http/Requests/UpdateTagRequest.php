@@ -31,11 +31,6 @@ final class UpdateTagRequest extends FormRequest
         ];
     }
 
-    public function normalizedName(): string
-    {
-        return Str::lower($this->string('name')->toString());
-    }
-
     /**
      * @return list<callable(Validator): void>
      */
@@ -56,7 +51,7 @@ final class UpdateTagRequest extends FormRequest
 
                 $exists = $user->tags()
                     ->whereKeyNot($tag->getKey())
-                    ->where('normalized_name', $this->normalizedName())
+                    ->where('normalized_name', Tag::normalizeName($this->string('name')->toString()))
                     ->exists();
 
                 if ($exists) {

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasNormalizedName;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -13,11 +14,13 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 /**
  * @property CarbonImmutable|null $blocked_at
  */
-#[Fillable(['name', 'normalized_name'])]
+#[Fillable(['name'])]
 final class User extends Model
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory;
+
+    use HasNormalizedName;
 
     /**
      * @return HasMany<TodoList, $this>

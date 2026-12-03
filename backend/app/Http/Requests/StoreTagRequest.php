@@ -29,11 +29,6 @@ final class StoreTagRequest extends FormRequest
         ];
     }
 
-    public function normalizedName(): string
-    {
-        return Str::lower($this->string('name')->toString());
-    }
-
     /**
      * @return list<callable(Validator): void>
      */
@@ -48,7 +43,7 @@ final class StoreTagRequest extends FormRequest
                 }
 
                 $exists = $user->tags()
-                    ->where('normalized_name', $this->normalizedName())
+                    ->where('normalized_name', Tag::normalizeName($this->string('name')->toString()))
                     ->exists();
 
                 if ($exists) {
