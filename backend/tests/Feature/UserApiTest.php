@@ -3,6 +3,7 @@
 use App\Models\Task;
 use App\Models\TodoList;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 it('lists active and blocked profiles in normalized name order', function () {
     $secondUser = User::factory()->create([
@@ -92,4 +93,21 @@ it('validates a demo profile name', function (array $payload) {
 it('returns not found for an unknown profile id', function () {
     $this->getJson('/api/users/999999')
         ->assertNotFound();
+});
+
+it('turns a unique violation from a concurrent request into a validation error', function () {
+    // Гонка: профиль с тем же именем появляется между проверкой в StoreUserRequest и вставкой.
+    // void, а не стрелочная функция: false из creating отменил бы вставку.
+    User::creating(function (): void {
+        DB::table('users')->insert([
+            'name' => 'Анна Смирнова',
+            'normalized_name' => 'анна смирнова',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    });
+
+    $this->postJson('/api/users', ['name' => 'Анна Смирнова'])
+        ->assertUnprocessable()
+        ->assertExactJson(['errors' => ['name' => ['A profile with this name already exists.']]]);
 });

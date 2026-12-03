@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
-use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\ValidationException;
@@ -28,11 +28,9 @@ final class UserController extends Controller
     {
         try {
             $user = User::query()->create($request->validated());
-        } catch (QueryException $exception) {
-            if (! in_array((string) $exception->getCode(), ['23000', '23505'], true)) {
-                throw $exception;
-            }
-
+        } catch (UniqueConstraintViolationException) {
+            // Гонка: такое же имя записали между проверкой в StoreUserRequest и вставкой —
+            // дубль поймал уникальный индекс users.normalized_name.
             throw ValidationException::withMessages([
                 'name' => ['A profile with this name already exists.'],
             ]);

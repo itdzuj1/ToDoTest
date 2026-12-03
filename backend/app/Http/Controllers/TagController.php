@@ -7,7 +7,7 @@ use App\Http\Requests\UpdateTagRequest;
 use App\Http\Resources\TagResource;
 use App\Models\Tag;
 use App\Models\User;
-use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -33,8 +33,8 @@ final class TagController extends Controller
     {
         try {
             $tag = $user->tags()->create($request->validated());
-        } catch (QueryException $exception) {
-            $this->throwTagNameConflict($exception);
+        } catch (UniqueConstraintViolationException) {
+            throw $this->tagNameConflict();
         }
 
         return (new TagResource($tag))
@@ -56,8 +56,8 @@ final class TagController extends Controller
     ): TagResource {
         try {
             $tag->fill($request->validated())->saveOrFail();
-        } catch (QueryException $exception) {
-            $this->throwTagNameConflict($exception);
+        } catch (UniqueConstraintViolationException) {
+            throw $this->tagNameConflict();
         }
 
         return new TagResource($tag);
@@ -72,13 +72,13 @@ final class TagController extends Controller
         return response()->noContent();
     }
 
-    private function throwTagNameConflict(QueryException $exception): never
+    /**
+     * Гонка: тег с таким именем записали между проверкой в FormRequest и записью —
+     * дубль поймал уникальный индекс (user_id, normalized_name).
+     */
+    private function tagNameConflict(): ValidationException
     {
-        if (! in_array((string) $exception->getCode(), ['23000', '23505'], true)) {
-            throw $exception;
-        }
-
-        throw ValidationException::withMessages([
+        return ValidationException::withMessages([
             'name' => ['A tag with this name already exists.'],
         ]);
     }

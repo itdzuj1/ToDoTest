@@ -3,6 +3,7 @@
 use App\Models\Tag;
 use App\Models\Task;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 it('lists profile tags in normalized name order', function () {
     $user = User::factory()->create();
@@ -190,3 +191,27 @@ it('returns an empty collection for a profile without tags', function () {
         ->assertOk()
         ->assertJsonPath('data', []);
 });
+
+it('turns a unique violation from a concurrent request into a validation error', function (string $event) {
+    $user = User::factory()->create();
+    $tag = Tag::factory()->for($user)->create(['name' => 'Дом']);
+
+    // Гонка: тег с тем же именем появляется между проверкой в FormRequest и записью.
+    Tag::{$event}(function () use ($user): void {
+        DB::table('tags')->insert([
+            'user_id' => $user->id,
+            'name' => 'Работа',
+            'normalized_name' => 'работа',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    });
+
+    $response = $event === 'creating'
+        ? $this->postJson("/api/users/{$user->id}/tags", ['name' => 'Работа'])
+        : $this->patchJson("/api/users/{$user->id}/tags/{$tag->id}", ['name' => 'Работа']);
+
+    $response
+        ->assertUnprocessable()
+        ->assertExactJson(['errors' => ['name' => ['A tag with this name already exists.']]]);
+})->with(['store' => 'creating', 'update' => 'updating']);
